@@ -1,39 +1,75 @@
 # Simple Alarm Clock
 
-A Python CLI app with one-time or repeating alarms. Choose terminal or background mode. Each alert prints a message, plays a short sound, and requests a desktop notification. No web UI, database, or extra Python packages.
+A small Python command-line app. Set an alarm, choose a message, and run it in your terminal or in the background. When it is due, the app prints your message, attempts to play a short sound, and requests a desktop notification.
 
-## Install and start
+There is no web UI, React, database, account, or extra Python package to install.
 
-1. Install Python 3 if it is not already installed.
-2. Download `alarm.py` and `alarm.wav` into the same folder. Keep them together so the sound can play.
-3. Open a terminal in that folder and run a command below.
+## 1. Files you need
 
-There is no separate activation step, package installation, or account to create.
-
-## Complete command reference
-
-Run the examples from the folder containing `alarm.py`. Choose one scheduling option and optionally add a message.
-
-| Option | What it does | Example value |
+| File | Purpose | Needed to run? |
 | --- | --- | --- |
-| `--at HH:MM` | Rings once at the next occurrence of a local clock time. Uses 24-hour format. | `--at 19:30` means 7:30 PM. |
-| `--in SECONDS` | Rings once after a delay. | `--in 300` means after 5 minutes. |
-| `--every SECONDS` | Rings repeatedly at an interval until you cancel. | `--every 300` means every 5 minutes. |
-| `--message "TEXT"` | Sets the terminal and desktop notification message. Works with any scheduling option. | `--message "Drink water"` |
-| `--foreground` | Runs in the terminal. This is the default when no mode is given. | `--in 300 --foreground` |
-| `--background` | Starts a separate process that keeps running when the terminal closes. Saves output to `alarm.log`. | `--in 300 --background` |
-| `--help` or `-h` | Shows instructions and exits without setting an alarm. | `--help` |
+| `alarm.py` | The whole application. | Yes. |
+| `alarm.wav` | The included two-second alarm sound. Keep it beside `alarm.py`. | Needed for audio-file playback; other alerts can still work without it. |
+| `README.md` | Setup, commands, and troubleshooting. | No. |
+| `ALARM_CLOCK_PLAN.md` | Requirements, design decisions, architecture, and diagrams. | No. |
+| `.gitignore` | Keeps generated logs and local files out of new Git commits. | No. |
 
-Do not combine `--at`, `--in`, and `--every` in one command. Sound and desktop notifications are automatic; they have no separate command.
+See [Requirements, design, and diagrams](ALARM_CLOCK_PLAN.md) for how the app works internally.
 
-Choose at most one mode: `--foreground` or `--background`. Both modes support all three scheduling options and `--message`.
+## 2. Install and try it
+
+1. Install Python 3 if it is not installed already.
+2. Download this project, or at least `alarm.py` and `alarm.wav` into the same folder.
+3. Open a terminal in that folder.
+4. Run one of the examples below.
+
+On macOS or Linux:
+
+```bash
+# Check Python
+python3 --version
+
+# Try an alarm after three seconds
+python3 alarm.py --in 3 --message "Test alarm"
+```
+
+On Windows, open PowerShell:
+
+```powershell
+# Check Python
+py --version
+
+# Try an alarm after three seconds
+py alarm.py --in 3 --message "Test alarm"
+```
+
+If your installation uses `python` instead of `python3` or `py`, use that command instead. No virtual-environment activation or `pip install` step is required. Linux may need the operating-system audio and notification tools described below.
+
+Run commands from the project folder, or give the full path to `alarm.py`. The app finds `alarm.wav` next to the script, even when started from another folder.
+
+## 3. Every supported option
+
+| Option | Meaning | Example |
+| --- | --- | --- |
+| `--at HH:MM` | Ring once at a local clock time, in 24-hour format. | `--at 19:30` means 7:30 PM. |
+| `--in SECONDS` | Ring once after a delay. | `--in 300` means after five minutes. |
+| `--every SECONDS` | Repeat at an interval until stopped. | `--every 300` means every five minutes. |
+| `--message "TEXT"` | Choose the text for the terminal and desktop notification. | `--message "Drink water"` |
+| `--foreground` | Run in this terminal. This is the default. | `--in 300 --foreground` |
+| `--background` | Run separately so the terminal can close. | `--in 300 --background` |
+| `--help` or `-h` | Show instructions and exit. | `--help` |
+
+Choose exactly one of `--at`, `--in`, and `--every`. Choose at most one of `--foreground` and `--background`. A message is optional and works with every schedule and mode.
+
+Sound and notifications happen automatically. There is no `--sound`, `--stop`, `--status`, snooze, or saved-alarm command.
+
+## 4. Command examples
+
+Run each example separately. Each command starts a new alarm; it does not replace an existing one.
 
 ### macOS or Linux
 
 ```bash
-# Check that Python is installed
-python3 --version
-
 # Ring once after 10 seconds
 python3 alarm.py --in 10
 
@@ -46,152 +82,86 @@ python3 alarm.py --at 19:30
 # Ring once at midnight
 python3 alarm.py --at 00:00
 
-# Repeat every 5 minutes (300 seconds)
+# Repeat every five minutes
 python3 alarm.py --every 300
 
-# One-time delay with your own message
-python3 alarm.py --in 10 --message "Time to drink water"
+# Custom message with a delay
+python3 alarm.py --in 10 --message "Drink water"
 
-# Clock-time alarm with your own message
+# Custom message at a clock time
 python3 alarm.py --at 07:30 --message "Wake up"
 
-# Repeating alarm with your own message
-python3 alarm.py --every 1800 --message "Take a short break"
+# Custom message on every repeat
+python3 alarm.py --every 1800 --message "Take a break"
 
-# Explicit terminal mode (the default)
+# Explicit terminal mode
 python3 alarm.py --in 10 --foreground
 
-# Background alarm after a delay
+# One-time background alarm
 python3 alarm.py --in 300 --message "Drink water" --background
 
-# Background alarm at a clock time
+# Clock-time background alarm
 python3 alarm.py --at 07:30 --message "Wake up" --background
 
-# Background repeating alarm
-python3 alarm.py --every 1800 --message "Take a break" --background
+# Repeating background alarm
+python3 alarm.py --every 300 --message "Drink water" --background
 
-# Show help (both forms do the same thing)
+# Help: both commands do the same thing
 python3 alarm.py --help
 python3 alarm.py -h
-
-# Run the included automated tests (requires test_background.py)
-python3 -m unittest -v
 ```
 
-### Windows
+### Windows PowerShell
 
 ```powershell
-# Check that Python is installed
-py --version
-
 # Ring once after 10 seconds
 py alarm.py --in 10
 
-# Ring once at 7:30 AM
+# Ring once at 7:30 AM, 7:30 PM, or midnight
 py alarm.py --at 07:30
-
-# Ring once at 7:30 PM
 py alarm.py --at 19:30
-
-# Ring once at midnight
 py alarm.py --at 00:00
 
-# Repeat every 5 minutes (300 seconds)
+# Repeat every five minutes
 py alarm.py --every 300
 
-# One-time delay with your own message
-py alarm.py --in 10 --message "Time to drink water"
-
-# Clock-time alarm with your own message
+# Custom messages for each schedule type
+py alarm.py --in 10 --message "Drink water"
 py alarm.py --at 07:30 --message "Wake up"
+py alarm.py --every 1800 --message "Take a break"
 
-# Repeating alarm with your own message
-py alarm.py --every 1800 --message "Take a short break"
-
-# Explicit terminal mode (the default)
+# Explicit terminal mode
 py alarm.py --in 10 --foreground
 
-# Background alarm after a delay
+# Background examples for each schedule type
 py alarm.py --in 300 --message "Drink water" --background
-
-# Background alarm at a clock time
 py alarm.py --at 07:30 --message "Wake up" --background
+py alarm.py --every 300 --message "Drink water" --background
 
-# Background repeating alarm
-py alarm.py --every 1800 --message "Take a break" --background
-
-# Show help (both forms do the same thing)
+# Help
 py alarm.py --help
 py alarm.py -h
-
-# Run the included automated tests (requires test_background.py)
-py -m unittest -v
 ```
 
-If your installation uses `python` instead of `python3` or `py`, use that command instead.
+## 5. Time, intervals, and messages
 
-Each command starts a new alarm. A one-time alarm exits after its alert; a repeating alarm keeps running until cancelled. Starting a new command does not replace an existing background alarm.
+### Clock times
 
-## Terminal and background modes
+The app uses your computer's **local timezone** and the **24-hour time format**. These are different things: the timezone tells it which local clock to use; the format tells it how to read your input.
 
-**Terminal mode:** omit the mode option, or add `--foreground`. Keep the terminal open. Closing it normally stops the alarm. Press **Ctrl+C** to cancel.
+| Input | Meaning |
+| --- | --- |
+| `07:30` | 7:30 AM. |
+| `19:30` | 7:30 PM. |
+| `00:00` | Midnight. |
 
-**Background mode:** add `--background`. The command prints a process ID and the full path to `alarm.log`, then returns to the prompt. You can close that terminal. The separate alarm process keeps waiting and plays its sound and requests its desktop notification when due.
+If the requested time has passed, or matches the current minute, it schedules tomorrow. `--at` rings once; it is not a daily schedule. There is no AM/PM input, date option, or timezone selector.
 
-Background output, including errors, is appended to `alarm.log` in the folder where you ran the command. All background alarms started from that folder share the log. Read it if an alert does not appear. Keep the computer on, awake, and signed in: this mode does not wake the computer or restart alarms after a reboot. A graphical desktop and enabled audio/notifications are still needed.
+### Durations
 
-### Check, stop, and read a background alarm
+Both `--in` and `--every` accept positive whole seconds.
 
-The launcher prints the exact check and stop commands. In these examples, replace `12345` with the process ID it printed. Check that the process still belongs to `alarm.py` before stopping it; process IDs can be reused after an alarm exits.
-
-macOS or Linux:
-
-```bash
-# Check the background process
-ps -p 12345 -o pid=,command=
-
-# Stop that alarm and any audio/notification commands it is running
-kill -TERM -- -12345
-
-# Read the log from the folder where you started the alarm
-cat alarm.log
-```
-
-The minus sign before `12345` in the stop command is intentional: it stops the alarm's process group, including its audio player.
-
-Windows PowerShell:
-
-```powershell
-# Check whether the background process exists
-tasklist /FI "PID eq 12345"
-
-# See its command line before stopping it
-Get-CimInstance Win32_Process -Filter "ProcessId = 12345" | Select-Object ProcessId, CommandLine
-
-# Stop that alarm and any child processes
-taskkill /PID 12345 /T /F
-
-# Read the log from the folder where you started the alarm
-Get-Content .\alarm.log
-```
-
-### Switch modes
-
-Stop the existing alarm using **Ctrl+C** in terminal mode or the printed stop command in background mode. Then start it again with `--foreground` or `--background`.
-
-This restarts the alarm; it does not move a running process between modes. A delay or repeating interval starts counting again in the new process. Background scheduling begins when the new process starts.
-
-### Stop or change an alarm
-
-In terminal mode, press **Ctrl+C** in the terminal running the alarm. This is a keyboard shortcut, not a command to type. The app prints `Alarm cancelled.` and exits. In background mode, use the printed stop command.
-
-To change the time, interval, message, or mode, cancel the current alarm and run a new command. Reopening a terminal does not restore a stopped alarm.
-
-### Duration examples
-
-Both `--in` and `--every` use seconds:
-
-| Duration | Seconds | Ring once | Repeat |
+| Duration | Seconds | Once | Repeatedly |
 | --- | --- | --- | --- |
 | 10 seconds | `10` | `--in 10` | `--every 10` |
 | 1 minute | `60` | `--in 60` | `--every 60` |
@@ -199,96 +169,195 @@ Both `--in` and `--every` use seconds:
 | 30 minutes | `1800` | `--in 1800` | `--every 1800` |
 | 1 hour | `3600` | `--in 3600` | `--every 3600` |
 
-These are command options: put them after `python3 alarm.py` (or `py alarm.py` on Windows).
+A repeating alarm first rings after the full interval. Starting `--every 300` at 10:00 schedules approximately 10:05, 10:10, and 10:15. The sound plays once at each ring; it is not a continuous siren.
 
-## Your own message
+If sound or notification delivery takes longer than the interval, the app skips missed repeats and waits for the next future scheduled time. This avoids a burst of late alarms. Very short intervals may therefore ring less often than requested.
 
-Use `--message` followed by your text in quotes, as shown in the examples above. Each command can have a different message. The message appears in the terminal and desktop notification. A repeating alarm uses the same message for each repeat. Without `--message`, the default is `Your alarm time has arrived.` Empty messages are rejected.
+**Background mode does not automatically mean repeating.** Use `--every ... --background` for a repeating background alarm. `--in ... --background` still rings only once.
 
-## Repeating alarms
+### Messages
 
-Use `--every` followed by the interval in seconds:
+Put messages containing spaces in quotes: `--message "Take a break"`. Every separate alarm command can have its own message. A repeating alarm uses the same message on every repeat.
+
+Without `--message`, the default is `Your alarm time has arrived.` Empty or all-whitespace messages are rejected. To change a running alarm's message, stop it and start a new command.
+
+## 6. Foreground and background modes
+
+| Behaviour | Foreground: default or `--foreground` | Background: `--background` |
+| --- | --- | --- |
+| Where it runs | In your current terminal session. | In a separate process. |
+| Can you close the terminal? | Normally no: closing it stops the app. | Yes. |
+| Where messages and errors appear | In the terminal. | In `alarm.log`. |
+| How to stop | Press **Ctrl+C**. | Run the printed operating-system stop command. |
+| Does it survive a reboot? | No. | No. |
+
+Background launch prints a **process ID**, also called a **PID**: the number the operating system uses to identify that running process. It also prints the full log path and the exact check and stop commands. Save these details.
+
+The launcher returns to the prompt while the worker waits. Scheduling begins when the new worker starts. The worker uses the same alarm code; this mode does not install a service or an operating-system scheduled task.
+
+### Switch modes or change an alarm
+
+Stop the existing alarm, then start it again with the other mode, time, interval, or message. This starts a new alarm; it does not move or resume the existing process. Delays start counting again.
+
+Starting a foreground alarm does not stop a background alarm. Reopening a terminal does not restore a stopped alarm. Keep your computer **on, awake, and signed in** for either mode.
+
+## 7. Stop or check an alarm
+
+### Foreground
+
+Press **Ctrl+C** in the terminal running the alarm. Do not type the words `Ctrl+C`. The app prints `Alarm cancelled.` and exits. This also stops a repeating foreground alarm.
+
+### Background on macOS or Linux
+
+Use the commands printed at launch. In this example, replace `12345` with your actual PID:
 
 ```bash
-python3 alarm.py --every 300    # Every 5 minutes
-python3 alarm.py --every 1800   # Every 30 minutes
-python3 alarm.py --every 3600   # Every hour
+# Check that this is still your alarm process
+ps -p 12345 -o pid=,command=
+
+# Stop the background alarm and its audio/notification child processes
+kill -TERM -- -12345
 ```
 
-The first alarm rings after the full interval. It keeps repeating until cancelled. For example, starting `--every 300` at 10:00 rings at about 10:05, 10:10, and 10:15. `--in 300` rings just once and exits.
+Keep the minus sign before the PID in the stop command. It targets the separate process group created for that alarm. Check the command line before stopping it: it should point to your `alarm.py`. The worker may show `--foreground` because it uses the normal waiting loop inside its already-detached process.
 
-The interval is measured between scheduled ring times. If playing sound or sending notifications takes longer than the interval, missed repeats are skipped so alarms do not pile up. Keep the computer awake and, in terminal mode, keep the terminal open. Repeats are not saved when the alarm process stops.
+### Background on Windows PowerShell
 
-## What happens
+```powershell
+# Check the process; replace 12345 with your PID
+tasklist /FI "PID eq 12345"
 
-The app shows the alarm date and time, then waits. In background mode, this output goes into `alarm.log`. Keep the computer awake.
+# Confirm the command line belongs to your alarm
+Get-CimInstance Win32_Process -Filter "ProcessId = 12345" | Select-Object ProcessId, CommandLine
 
-When the alarm is due, the terminal displays your message, or this default:
-
-```text
-Alarm! Your alarm time has arrived.
+# Stop the alarm and its child processes
+taskkill /PID 12345 /T /F
 ```
 
-It sends one terminal beep, plays the included two-second alarm sound once, then asks your operating system to show a desktop notification titled **Alarm Clock**. There is no phone notification.
+The operating system may reuse a PID after an alarm exits, so check before stopping it. If no such process exists, that alarm may already have finished.
 
-### Alarm sound
+**Typing `stop` or running `python3 alarm.py --stop` will not stop an alarm.** Neither command has been implemented. Background alarms are stopped using their printed PID-based commands, which can be run from another terminal.
 
-Sound plays automatically; use the same commands as before. Keep `alarm.wav` next to `alarm.py`, turn up your speaker/headphone volume, and make sure your computer is not muted.
+## 8. Background logs
 
-| System | Audio playback |
-| --- | --- |
-| macOS | Uses the built-in `afplay` command. |
-| Windows | Uses Python's built-in `winsound` module. |
-| Linux | Uses `paplay`, or `aplay` if `paplay` is not installed. On Debian/Ubuntu these are in `pulseaudio-utils` and `alsa-utils`, respectively. |
+`alarm.log` is created in the folder where you run the background command, which may differ from the folder containing `alarm.py`. The launcher prints its absolute path.
 
-The sound stops by itself after two seconds. There is no repeating siren or extra activation step. If the sound file, player, or audio device is unavailable, the app prints a warning and continues with the terminal alert and desktop notification. External audio players have a ten-second timeout. The terminal beep also depends on your terminal settings.
+Read it from that folder:
 
-### Desktop notification setup
+```bash
+# macOS or Linux
+cat alarm.log
+```
 
-| System | How it works | What you need |
+```powershell
+# Windows PowerShell
+Get-Content .\alarm.log
+```
+
+Each launch appends to the file. Background alarms started in the same folder share it, so messages can be mixed. The log has no automatic size limit or rotation. It contains output and errors, not saved schedules, and cannot restore alarms after a restart.
+
+In background mode the terminal bell character is written to the log; it is not an audible terminal alert. Sound-file playback and desktop notifications are the user-facing alerts in this mode. If both fail, the message is still recorded in the log.
+
+## 9. Sound and desktop notifications
+
+When due, the app performs these steps in order:
+
+1. Prints `Alarm!` and your message, with a terminal bell character.
+2. Attempts to play the included two-second `alarm.wav` once.
+3. Requests a desktop notification titled **Alarm Clock**, containing your message.
+4. Exits for a one-time alarm, or schedules the next repeat.
+
+| System | Sound | Desktop notification |
 | --- | --- | --- |
-| macOS | Uses the built-in `osascript` command to request a notification. | Allow notifications for the sending app if macOS asks. Check notification settings if banners do not appear. |
-| Linux | Uses `notify-send`. | A running graphical desktop with notifications enabled and `notify-send` installed. On Debian/Ubuntu, the package is `libnotify-bin`. |
-| Windows | Uses built-in Windows PowerShell to show a notification balloon. | A signed-in desktop session with notifications enabled. The app stays open for about five extra seconds to let the notification appear. |
+| macOS | Built-in `afplay`. | Built-in `osascript`. |
+| Windows | Python's built-in `winsound`. | Windows PowerShell and a notification balloon. |
+| Linux | `paplay`, or `aplay` when `paplay` is not installed. | `notify-send`. |
 
-Run the same alarm commands as before; there is nothing new to activate. If the notification command is missing or fails, the app prints a short warning and still gives the terminal alert. Commands are limited to 15 seconds so a stuck notification tool cannot keep the app running indefinitely.
+On Debian/Ubuntu, the relevant packages are `pulseaudio-utils` for `paplay`, `alsa-utils` for `aplay`, and `libnotify-bin` for `notify-send`. Other distributions may use different package names.
 
-Focus/Do Not Disturb or notification permissions may hide a popup even when the command succeeds. Desktop notifications are not guaranteed in SSH sessions, containers, or computers without a graphical desktop.
+Keep `alarm.wav` beside `alarm.py`, check your output device, and unmute the speakers or headphones. Enable notifications for the sending application and check Focus/Do Not Disturb settings. There is no custom-sound option or volume control in the app.
 
-## Input rules
+A failed audio or notification command produces a warning and does not remove the printed/logged alarm message. External audio commands have a ten-second timeout; notification commands have a fifteen-second timeout. Windows notifications keep their helper alive for about five seconds. A popup can be hidden by system settings even when its command succeeds.
 
-- Choose exactly one option: `--at`, `--in`, or `--every`.
-- `--at` needs a 24-hour time with two digits for each part: `07:30`, not `7:30`.
-- A time that has passed, or matches the current minute, means tomorrow.
-- `--in` and `--every` need a positive whole number of seconds: `10`, not `10s` or `0`.
-- Invalid input shows an error and usage instructions.
-- `--message "Your text"` is optional and works with any of the three scheduling options.
-- `--foreground` and `--background` cannot be combined. Omitting both selects terminal mode.
+Notifications and sound are not guaranteed on a server, in a container, over SSH, or after signing out of the desktop. There are no phone notifications, email alerts, or web UI.
 
-## Run the tests
+## 10. Invalid input and troubleshooting
 
-Keep `test_background.py` alongside `alarm.py`, then run:
+| Problem | Meaning or action |
+| --- | --- |
+| `python3` or `py` is not found | Install Python, or use the Python command available on your system. |
+| Python cannot find `alarm.py` | Open the project folder in the terminal or give the full script path. |
+| No scheduling option | Supply one of `--at`, `--in`, or `--every`. |
+| `--at 7:30`, `--at 25:00`, or `--at 07:30PM` | Use exactly `HH:MM` in 24-hour format, for example `07:30`. |
+| `--in 0`, `--every -5`, `--in 1.5`, or `--in 10m` | Use a positive whole number of seconds. |
+| Two scheduling options, or both mode options | Pick one schedule and one mode. |
+| `--message ""` | Supply a non-empty message or omit the option. |
+| `Could not start background alarm` | Read the error; check write access to the current folder and availability of the Python executable. |
+| `Alarm sound unavailable` | Check `alarm.wav`, your audio device, and the audio tool for your system. |
+| `Desktop notification unavailable` | Check the notification tool and desktop session; read the log in background mode. |
+| A background alarm rings only once | Use `--every`, not `--in` or `--at`, to loop. |
+| Alarm is silent after closing the terminal | Make sure it was started with `--background`; check `alarm.log`, sound, and notification settings. |
+| Alarm did not ring while the computer slept | The app cannot wake a sleeping computer. |
+
+## 11. Validation and test status
+
+The current repository contains **no automated test files**. Earlier test files were removed; the README does not assume they are still included.
+
+If tests are restored or new `test_*.py` files are added, run:
 
 ```bash
 python3 -m unittest -v
 ```
 
-On Windows, use `py -m unittest -v`.
+On Windows:
 
-The included tests check mode selection, scheduling arguments and messages passed to the background process, process detachment, log redirection, and startup failures without starting real alarms. For a real demonstration, run `python3 alarm.py --in 10 --message "Background test" --background`, close the terminal, and check the sound, desktop, and log after ten seconds.
+```powershell
+py -m unittest -v
+```
 
-## Design and limits
+`Ran 0 tests` followed by `OK` does not mean the app was tested.
 
-The [pre-coding plan](ALARM_CLOCK_PLAN.md) records the requirements and decisions made with AI before implementation. The app uses Python's built-in tools: `argparse` for commands, `datetime` for clock times, and `time` for waiting.
+For a manual check, run the three-second example first. Then try a repeating alarm with an interval long enough for sound and notifications to finish, cancel it, and try a background alarm after closing its launching terminal. Verify the actual sound, notification, and log on your own machine.
 
-Clock-time alarms use the system clock. Delays use a monotonic clock, which measures elapsed time without being affected by changes to the system clock. The app sleeps for at most one second between checks.
+Earlier development checks confirmed that a background worker on this Mac wrote its alarm after the launching terminal closed. Real speaker playback and desktop popups could not be verified in the execution environment. Windows and Linux integration paths were checked with mocks, not physical machines.
 
-Background mode starts a separate process using Python's built-in `subprocess` module. It does not install a system service. See the [Python subprocess documentation](https://docs.python.org/3/library/subprocess.html) for the process options.
+## 12. Files to keep in Git
 
-This version has no snooze, saved schedules, daily schedules, automatic restart after reboot, or custom sound option. It cannot wake a sleeping computer. System clock changes can affect `--at` alarms, and daylight-saving edge cases are not handled explicitly.
+Commit the application and documentation: `alarm.py`, `alarm.wav`, `README.md`, `ALARM_CLOCK_PLAN.md`, and `.gitignore`. Include maintained test files if you add them.
 
-Exit codes: `0` after a one-time alert or successful background launch, `1` if the background process cannot be started, `2` for invalid input, and `130` for Ctrl+C cancellation. A successful background launch does not guarantee that audio or notification delivery will succeed; check the log.
+Do not commit these generated files:
 
-Native notification references: [Apple notifications](https://developer.apple.com/library/archive/documentation/LanguagesUtilities/Conceptual/MacAutomationScriptingGuide/DisplayNotifications.html), [Linux notify-send](https://manpages.debian.org/trixie/libnotify-bin/notify-send.1.en.html), and [Windows notification balloons](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.notifyicon.showballoontip).
+| Path | Why it stays local |
+| --- | --- |
+| `__pycache__/` | Python recreates compiled cache files automatically. |
+| `.switchboard/` | Local coding-session coordination data; the alarm does not need it. |
+| `alarm.log` | Runtime output, including your alarm messages. |
 
-Audio references: [Python winsound](https://docs.python.org/3/library/winsound.html) and [Linux paplay](https://manpages.debian.org/trixie/pulseaudio-utils/paplay.1.en.html). The bundled `alarm.wav` is an original generated tone.
+These paths are already in `.gitignore`. Ignoring a path does not untrack an older committed copy. If `__pycache__/` is still tracked in another checkout, remove it from tracking while keeping it on disk:
+
+```bash
+git rm -r --cached -- __pycache__
+```
+
+That command is only needed for an already-tracked directory. Commit the resulting removal as part of normal Git work.
+
+## 13. Limits and exit codes
+
+The app runs one schedule per process. You can start more than one process, but there is no shared alarm list, saved schedule store, or command to stop all alarms.
+
+It has no snooze, daily/weekday calendar schedules, automatic startup, restart after reboot, or continuous ringing. Background mode survives terminal closure, not power loss or computer sleep. Clock changes can affect `--at`; daylight-saving edge cases are not handled explicitly. Timing is best effort and depends on the operating system.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | One-time alarm completed, help displayed, or background worker was launched. |
+| `1` | Background startup failed. |
+| `2` | Invalid command or input. |
+| `130` | Ctrl+C cancellation. |
+
+A successful background launch does not confirm later sound or notification delivery. Stopping it with an operating-system command uses the operating system's termination behaviour, not the Ctrl+C exit path.
+
+## 14. Design references
+
+The [design and architecture document](ALARM_CLOCK_PLAN.md) explains the actual functions, process flow, and choices. Its original 30-minute core plan is kept separate from features added later.
+
+Platform references: [Python subprocess](https://docs.python.org/3/library/subprocess.html), [Python winsound](https://docs.python.org/3/library/winsound.html), [Apple notifications](https://developer.apple.com/library/archive/documentation/LanguagesUtilities/Conceptual/MacAutomationScriptingGuide/DisplayNotifications.html), [Linux paplay](https://manpages.debian.org/trixie/pulseaudio-utils/paplay.1.en.html), [Linux notify-send](https://manpages.debian.org/trixie/libnotify-bin/notify-send.1.en.html), and [Windows notification balloons](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.notifyicon.showballoontip).
