@@ -2,6 +2,8 @@
 
 import argparse
 from datetime import datetime, timedelta
+from html import escape
+import os
 from pathlib import Path
 import re
 import shutil
@@ -66,11 +68,11 @@ def play_sound():
         print("Alarm sound unavailable; check speakers, alarm.wav, and audio setup in README.md.", file=sys.stderr)
 
 
-def notify_desktop():
+def notify_desktop(message):
     if sys.platform == "darwin":
-        command = ["osascript", "-e", 'display notification "Your alarm time has arrived." with title "Alarm Clock"']
+        command = ["osascript", "-e", 'display notification (system attribute "ALARM_CLOCK_MESSAGE") with title "Alarm Clock"']
     elif sys.platform.startswith("linux"):
-        command = ["notify-send", "Alarm Clock", "Your alarm time has arrived."]
+        command = ["notify-send", "--", "Alarm Clock", escape(message)]
     elif sys.platform == "win32":
         command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", """
 $ErrorActionPreference = 'Stop'
@@ -79,7 +81,7 @@ $notification = New-Object System.Windows.Forms.NotifyIcon
 try {
     $notification.Icon = [System.Drawing.SystemIcons]::Information
     $notification.Visible = $true
-    $notification.ShowBalloonTip(5000, 'Alarm Clock', 'Your alarm time has arrived.', [System.Windows.Forms.ToolTipIcon]::Info)
+    $notification.ShowBalloonTip(5000, 'Alarm Clock', $env:ALARM_CLOCK_MESSAGE, [System.Windows.Forms.ToolTipIcon]::Info)
     # Keep the tray icon alive briefly so Windows can display the notification.
     Start-Sleep -Seconds 5
 } finally {
@@ -91,34 +93,54 @@ try {
         return
 
     try:
-        subprocess.run(command, check=True, timeout=15, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Pass user text as data so quotes and script syntax remain literal text.
+        env = dict(os.environ, ALARM_CLOCK_MESSAGE=message)
+        subprocess.run(command, env=env, check=True, timeout=15, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
         print("Desktop notification unavailable; see the terminal alert. Check notification setup in README.md.", file=sys.stderr)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Set one alarm. Keep this terminal open.")
+    parser = argparse.ArgumentParser(description="Set a one-time or repeating alarm. Keep this terminal open.")
     options = parser.add_mutually_exclusive_group(required=True)
     options.add_argument("--at", type=parse_time, metavar="HH:MM", help="next occurrence in local time")
     options.add_argument("--in", dest="seconds", type=parse_seconds, metavar="SECONDS", help="ring after this many seconds")
+    options.add_argument("--every", type=parse_seconds, metavar="SECONDS", help="repeat at this interval until Ctrl+C")
+    parser.add_argument("--message", default="Your alarm time has arrived.", metavar="TEXT", help="message to display when the alarm rings")
     args = parser.parse_args(argv)
+    if not args.message.strip():
+        parser.error("--message cannot be empty")
 
     try:
         if args.at is not None:
             target = next_alarm(args.at, datetime.now())
             seconds_left = lambda: (target - datetime.now()).total_seconds()
         else:
-            target = datetime.now() + timedelta(seconds=args.seconds)
-            deadline = time.monotonic() + args.seconds
+            seconds = args.every or args.seconds
+            target = datetime.now() + timedelta(seconds=seconds)
+            deadline = time.monotonic() + seconds
             seconds_left = lambda: deadline - time.monotonic()
 
         print(f"Alarm set for {target:%Y-%m-%d %H:%M:%S} (local time).", flush=True)
         print("Keep this terminal open and your computer awake. Press Ctrl+C to cancel.", flush=True)
-        wait_for_alarm(seconds_left)
-        print("\aAlarm! Your alarm time has arrived.", flush=True)
-        play_sound()
-        notify_desktop()
-        return 0
+        if args.every is not None:
+            print(f"Repeating every {args.every} seconds.", flush=True)
+        while True:
+            wait_for_alarm(seconds_left)
+            print(f"\aAlarm! {args.message}", flush=True)
+            play_sound()
+            notify_desktop(args.message)
+            if args.every is None:
+                return 0
+
+            now = time.monotonic()
+            deadline += args.every
+            # Skip missed intervals so slow audio or notifications never cause a burst of alarms.
+            if deadline <= now:
+                missed = int((now - deadline) // args.every) + 1
+                deadline += missed * args.every
+            target = datetime.now() + timedelta(seconds=deadline - now)
+            print(f"Next alarm at {target:%Y-%m-%d %H:%M:%S} (local time).", flush=True)
     except OverflowError:
         parser.error("delay is too large; choose a shorter number of seconds")
     except KeyboardInterrupt:
